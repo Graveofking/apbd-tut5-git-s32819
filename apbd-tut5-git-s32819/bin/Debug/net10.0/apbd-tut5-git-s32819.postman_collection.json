@@ -1,0 +1,167 @@
+﻿{
+  "info": {
+    "name": "RoomBookingApi",
+    "_postman_id": "room-booking-api-collection",
+    "description": "Test collection for the Room Booking API task. Covers all required Postman scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "https://localhost:7001/api" }
+  ],
+  "item": [
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "1. GET all rooms",
+          "request": { "method": "GET", "url": "{{base}}/rooms" }
+        },
+        {
+          "name": "2. GET room by id (id=1)",
+          "request": { "method": "GET", "url": "{{base}}/rooms/1" }
+        },
+        {
+          "name": "3. GET room by id — 404 (id=999)",
+          "request": { "method": "GET", "url": "{{base}}/rooms/999" }
+        },
+        {
+          "name": "4. GET rooms by building (B)",
+          "request": { "method": "GET", "url": "{{base}}/rooms/building/B" }
+        },
+        {
+          "name": "5. GET rooms – filter by query string",
+          "request": { "method": "GET", "url": "{{base}}/rooms?minCapacity=20&hasProjector=true&activeOnly=true" }
+        },
+        {
+          "name": "6. POST create room (valid)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/rooms",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lab 204\",\n  \"buildingCode\": \"B\",\n  \"floor\": 2,\n  \"capacity\": 24,\n  \"hasProjector\": true,\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "7. POST create room – 400 (missing name)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/rooms",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"buildingCode\": \"A\",\n  \"floor\": 1,\n  \"capacity\": 0,\n  \"hasProjector\": false,\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "8. PUT update room (id=1)",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/rooms/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lecture Hall A1 – Updated\",\n  \"buildingCode\": \"A\",\n  \"floor\": 0,\n  \"capacity\": 100,\n  \"hasProjector\": true,\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "9. DELETE room – 409 (has reservations, id=1)",
+          "request": { "method": "DELETE", "url": "{{base}}/rooms/1" }
+        },
+        {
+          "name": "10. DELETE room – 204 (no reservations, add a new room first then delete it)",
+          "request": { "method": "DELETE", "url": "{{base}}/rooms/6" }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "1. GET all reservations",
+          "request": { "method": "GET", "url": "{{base}}/reservations" }
+        },
+        {
+          "name": "2. GET reservation by id (id=1)",
+          "request": { "method": "GET", "url": "{{base}}/reservations/1" }
+        },
+        {
+          "name": "3. GET reservation – 404 (id=999)",
+          "request": { "method": "GET", "url": "{{base}}/reservations/999" }
+        },
+        {
+          "name": "4. GET reservations – filter by query string",
+          "request": { "method": "GET", "url": "{{base}}/reservations?date=2026-05-10&status=confirmed&roomId=2" }
+        },
+        {
+          "name": "5. POST create reservation (valid)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/reservations",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 4,\n  \"organizerName\": \"Anna Kowalska\",\n  \"topic\": \"HTTP and REST Workshop\",\n  \"date\": \"2026-05-20\",\n  \"startTime\": \"10:00:00\",\n  \"endTime\": \"12:30:00\",\n  \"status\": \"confirmed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6. POST create reservation – 409 overlap (same room/day/time as id=3)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/reservations",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 2,\n  \"organizerName\": \"Overlap Test\",\n  \"topic\": \"Overlapping Booking\",\n  \"date\": \"2026-05-10\",\n  \"startTime\": \"11:00:00\",\n  \"endTime\": \"13:00:00\",\n  \"status\": \"planned\"\n}"
+            }
+          }
+        },
+        {
+          "name": "7. POST create reservation – 409 inactive room (id=5)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/reservations",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 5,\n  \"organizerName\": \"Test User\",\n  \"topic\": \"Inactive Room Test\",\n  \"date\": \"2026-06-01\",\n  \"startTime\": \"09:00:00\",\n  \"endTime\": \"10:00:00\",\n  \"status\": \"planned\"\n}"
+            }
+          }
+        },
+        {
+          "name": "8. POST create reservation – 400 (EndTime before StartTime)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/reservations",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 1,\n  \"organizerName\": \"Test\",\n  \"topic\": \"Bad Times\",\n  \"date\": \"2026-06-01\",\n  \"startTime\": \"14:00:00\",\n  \"endTime\": \"09:00:00\",\n  \"status\": \"planned\"\n}"
+            }
+          }
+        },
+        {
+          "name": "9. PUT update reservation (id=4)",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/reservations/4",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": 3,\n  \"organizerName\": \"Piotr Zając\",\n  \"topic\": \"Docker Advanced\",\n  \"date\": \"2026-05-12\",\n  \"startTime\": \"09:00:00\",\n  \"endTime\": \"12:00:00\",\n  \"status\": \"confirmed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "10. DELETE reservation (id=5)",
+          "request": { "method": "DELETE", "url": "{{base}}/reservations/5" }
+        }
+      ]
+    }
+  ]
+}
